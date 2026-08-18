@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMAS DE INGENIERÍA DIGITAL V2.0</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0d0d0f',
+                            card: '#141418',
+                            border: '#26262e',
+                            orange: '#FF5722',
+                            orangeHover: '#e04818',
+                            grayText: '#9ca3af',
+                            lightBg: '#f4f5f7',
+                            lightCard: '#ffffff',
+                            lightBorder: '#e2e8f0',
+                            lightText: '#1e293b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        tech: ['Space Grotesk', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .font-tech {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        /* Dark pattern */
+        .bg-pattern-dark {
+            background-color: #0d0d0f;
+            background-image: radial-gradient(#26262e 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #f3f4f6;
+        }
+        /* Light pattern */
+        .bg-pattern-light {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #0f172a;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #26262e;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF5722;
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact;
+                background: white !important;
+                color: black !important;
+            }
+            header, nav, #mobile-menu, #app-body button, #audit-diagnosis-box button, #matrix-explanation + div button, #clear-product-table-btn, #tele-status-pill, #clear-tele-metrics-btn, #generate-script-btn {
+                display: none !important;
+            }
+            main {
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .tab-content {
+                display: block !important;
+            }
+            .light-box {
+                border-color: #26262e !important;
+            }
+            .border-l-4 {
+                border-left: 4px solid #FF5722 !important;
+            }
+            table {
+                font-size: 10px !important;
+            }
+            table thead {
+                background-color: #0d0d0f !important;
+                color: #FF5722 !important;
+            }
+            .light-box table thead {
+                background-color: #0d0d0f !important;
+                color: #FF5722 !important;
+            }
+            #script-output {
+                background-color: #0d0d0f !important;
+                color: #e2e8f0 !important;
+                border-color: #26262e !important;
+            }
+            .light-box #script-output {
+                 background-color: #f1f5f9 !important;
+                 color: #1e293b !important;
+                 border-color: #e2e8f0 !important;
+            }
+        }
+    </style>
+</head>
+<body id="app-body" class="bg-pattern-dark min-h-screen flex flex-col justify-between">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="border-b border-brand-border bg-brand-dark/90 sticky top-0 z-50 transition-colors duration-300" id="main-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('auditoria')">
+                <div class="w-10 h-10 bg-brand-orange text-black font-black flex items-center justify-center text-xl rounded tracking-tighter">
+                    CR
+                </div>
+                <div>
+                    <h1 class="font-tech font-bold text-lg sm:text-xl tracking-wider text-white uppercase" id="brand-title">El Plano <span class="text-brand-orange text-xs font-normal border border-brand-orange/40 px-2 py-0.5 rounded ml-2">V2.0</span></h1>
+                    <p class="text-xs text-brand-grayText uppercase tracking-widest font-tech">Sistemas de Ingeniería Digital • Por Ary</p>
+                </div>
+            </div>
+
+            <div class="hidden lg:flex items-center space-x-1 font-tech text-xs uppercase tracking-wider">
+                <button onclick="switchTab('auditoria')" id="nav-auditoria" class="nav-btn px-3 py-2 rounded text-brand-orange border border-brand-orange/30 bg-brand-orange/10 font-bold transition">
+                    1. Auditoría Perfil
+                </button>
+                <button onclick="switchTab('matriz')" id="nav-matriz" class="nav-btn px-3 py-2 rounded text-brand-grayText hover:text-brand-orange transition">
+                    2. Matriz Cursos
+                </button>
+                <button onclick="switchTab('guiones')" id="nav-guiones" class="nav-btn px-3 py-2 rounded text-brand-grayText hover:text-brand-orange transition">
+                    3. Motor Guiones IA
+                </button>
+                <button onclick="switchTab('control')" id="nav-control" class="nav-btn px-3 py-2 rounded text-brand-grayText hover:text-brand-orange transition">
+                    4. Telemetría
+                </button>
+            </div>
+
+            <!-- TOGGLE COLOR MODE, COPY LINK, PRINT/PDF, & MOBILE MENU -->
+            <div class="flex items-center space-x-2">
+                <button onclick="copyAppLink()" title="Copiar enlace de la App" class="px-3 py-2 rounded border border-brand-border text-xs font-tech uppercase bg-brand-card text-gray-200 hover:border-brand-orange transition">
+                    <i class="fa-regular fa-copy"></i>
+                </button>
+                
+                <button onclick="window.print()" title="Imprimir / Guardar en PDF" class="px-3 py-2 rounded border border-brand-border text-xs font-tech uppercase bg-brand-orange text-black font-bold hover:bg-brand-orangeHover transition">
+                    <i class="fa-solid fa-print"></i>
+                </button>
+
+                <button onclick="toggleTheme()" class="px-3 py-2 rounded border border-brand-border text-xs font-tech uppercase bg-brand-card text-gray-200 hover:border-brand-orange transition flex items-center gap-2" id="theme-btn">
+                    <i class="fa-solid fa-sun text-yellow-400" id="theme-icon"></i>
+                </button>
+
+                <button onclick="toggleMobileMenu()" class="lg:hidden text-gray-300 hover:text-white p-2">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Bar -->
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-brand-border bg-brand-card px-4 py-3 space-y-2 font-tech text-xs uppercase tracking-wider">
+            <button onclick="switchTab('auditoria'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded text-brand-orange font-bold bg-brand-dark">1. Auditoría Perfil</button>
+            <button onclick="switchTab('matriz'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded text-brand-grayText hover:text-white">2. Matriz Cursos</button>
+            <button onclick="switchTab('guiones'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded text-brand-grayText hover:text-white">3. Motor Guiones IA</button>
+            <button onclick="switchTab('control'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded text-brand-grayText hover:text-white">4. Telemetría</button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+
+        <!-- ========================================== -->
+        <!-- TAB 1: PLANTILLA DE AUDITORÍA DE PERFIL -->
+        <!-- ========================================== -->
+        <section id="tab-auditoria" class="tab-content block space-y-6">
+            
+            <div class="border-l-4 border-brand-orange bg-brand-card light-box p-6 rounded-r-lg border-y border-r border-brand-border">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-brand-orange font-tech text-xs tracking-widest font-bold uppercase">HERRAMIENTA 01 // BLOQUE 01</span>
+                        <h2 class="text-2xl font-tech font-bold uppercase mt-1">Auditoría de Perfil Faceless</h2>
+                        <p class="text-sm opacity-80 mt-1 max-w-3xl">
+                            Un perfil sin rostro debe actuar como un sistema de conversión calibrado. Evalúa tu cuenta punto por punto.
+                        </p>
+                    </div>
+                    <div class="bg-brand-dark light-bg border border-brand-border p-4 rounded-lg text-center min-w-[180px]">
+                        <span class="text-xs opacity-70 uppercase font-tech block">Puntaje Total</span>
+                        <span id="audit-score" class="text-4xl font-tech font-bold text-brand-orange">0 / 100</span>
+                        <span id="audit-badge" class="block text-xs mt-1 font-semibold px-2 py-0.5 rounded bg-red-950/60 text-red-400 border border-red-800/50">PARADA TÉCNICA</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <!-- 1. Identidad Visual (30 pts) -->
+                <div class="bg-brand-card light-box border border-brand-border p-6 rounded-lg space-y-4">
+                    <div class="flex justify-between items-center border-b border-brand-border pb-3">
+                        <h3 class="font-tech font-bold text-base flex items-center gap-2">
+                            <span class="w-6 h-6 bg-brand-orange/20 text-brand-orange rounded text-xs flex items-center justify-center">1</span>
+                            Identidad Visual
+                        </h3>
+                        <span class="text-xs text-brand-orange font-tech">30 PTS MÁX</span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="flex items-start gap-3 p-2 rounded hover:bg-black/10 cursor-pointer group transition">
+                            <input type="checkbox" class="audit-check mt-1 accent-brand-orange w-4 h-4 rounded" data-pts="10" onchange="calculateAudit()">
+                            <div class="text-sm">
+                                <span class="font-medium block">Nombre de Usuario (Username)</span>
+                                <span class="text-xs opacity-70">Corto, fácil de recordar, sin números aleatorios. (+10 pts)</span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-2 rounded hover:bg-black/10 cursor-pointer group transition">
+                            <input type="checkbox" class="audit-check mt-1 accent-brand-orange w-4 h-4 rounded" data-pts="10" onchange="calculateAudit()">
+                            <div class="text-sm">
+                                <span class="font-medium block">Foto de Perfil (Avatar Concept)</span>
+                                <span class="text-xs opacity-70">Logo limpio o imagen conceptual nítida del nicho. (+10 pts)</span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-2 rounded hover:bg-black/10 cursor-pointer group transition">
+                            <input type="checkbox" class="audit-check mt-1 accent-brand-orange w-4 h-4 rounded" data-pts="10" onchange="calculateAudit()">
+                            <div class="text-sm">
+                                <span class="font-medium block">Estética de Feed</span>
+                                <span class="text-xs opacity-70">Paleta oficial identificable (2-3 colores) e tipografías legibles. (+10 pts)</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 2. Arquitectura de Biografía (40 pts) -->
+                <div class="bg-brand-card light-box border border-brand-border p-6 rounded-lg space-y-4">
+                    <div class="flex justify-between items-center border-b border-brand-border pb-3">
+                        <h3 class="font-tech font-bold text-base flex items-center gap-2">
+                            <span class="w-6 h-6 bg-brand-orange/20 text-brand-orange rounded text-xs flex items-center justify-center">2</span>
+                            Arquitectura de Bio
+                        </h3>
+                        <span class="text-xs text-brand-orange font-tech">40 PTS MÁX</span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="flex items-start gap-3 p-2 rounded hover:bg-black/10 cursor-pointer group transition">
+                            <input type="checkbox" class="audit-check mt-1 accent-brand-orange w-4 h-4 rounded" data-pts="15" onchange="calculateAudit()">
+                            <div class="text-sm">
+                                <span class="font-medium block">Línea de Impacto</span>
+                                <span class="text-xs opacity-70">Responde a ¿A quién ayudas? y ¿Qué problema resuelves? (+15 pts)</span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-2 rounded hover:bg-black/10 cursor-pointer group transition">
+                            <input type="checkbox" class="audit-check mt-1 accent-brand-orange w-4 h-4 rounded" data-pts="10" onchange="calculateAudit()">
+                            <div class="text-sm">
+                                <span class="font-medium block">Prueba Social o Autoridad</span>
+                                <span class="text-xs opacity-70">Valida tu método (Ej: "+100 alumnos sin rostro"). (+10 pts)</span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-2 rounded hover:bg-black/10 cursor-pointer group transition">
+                            <input type="checkbox" class="audit-check mt-1 accent-brand-orange w-4 h-4 rounded" data-pts="15" onchange="calculateAudit()">
+                            <div class="text-sm">
+                                <span class="font-medium block">CTA Claro hacia el Enlace</span>
+                                <span class="text-xs opacity-70">Verbo imperativo + emoji que apunta al enlace. (+15 pts)</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 3. Historias Destacadas (30 pts) -->
+                <div class="bg-brand-card light-box border border-brand-border p-6 rounded-lg space-y-4">
+                    <div class="flex justify-between items-center border-b border-brand-border pb-3">
+                        <h3 class="font-tech font-bold text-base flex items-center gap-2">
+                            <span class="w-6 h-6 bg-brand-orange/20 text-brand-orange rounded text-xs flex items-center justify-center">3</span>
+                            Historias Destacadas
+                        </h3>
+                        <span class="text-xs text-brand-orange font-tech">30 PTS MÁX</span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="flex items-start gap-3 p-2 rounded hover:bg-black/10 cursor-pointer group transition">
+                            <input type="checkbox" class="audit-check mt-1 accent-brand-orange w-4 h-4 rounded" data-pts="10" onchange="calculateAudit()">
+                            <div class="text-sm">
+                                <span class="font-medium block">Destacada 01: "Comienza Aquí"</span>
+                                <span class="text-xs opacity-70">Explica la filosofía del proyecto y el por qué funciona. (+10 pts)</span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-2 rounded hover:bg-black/10 cursor-pointer group transition">
+                            <input type="checkbox" class="audit-check mt-1 accent-brand-orange w-4 h-4 rounded" data-pts="10" onchange="calculateAudit()">
+                            <div class="text-sm">
+                                <span class="font-medium block">Destacada 02: "Resultados / Prueba"</span>
+                                <span class="text-xs opacity-70">Capturas, testimonios reales o guía interna. (+10 pts)</span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-2 rounded hover:bg-black/10 cursor-pointer group transition">
+                            <input type="checkbox" class="audit-check mt-1 accent-brand-orange w-4 h-4 rounded" data-pts="10" onchange="calculateAudit()">
+                            <div class="text-sm">
+                                <span class="font-medium block">Destacada 03: "El Producto / Acceso"</span>
+                                <span class="text-xs opacity-70">Muestra cómo adquirir el producto y resuelve dudas. (+10 pts)</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RESULTADO Y DIAGNÓSTICO -->
+            <div id="audit-diagnosis-box" class="bg-brand-card light-box border border-brand-border p-6 rounded-lg text-sm flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div id="audit-icon" class="w-12 h-12 rounded bg-red-950 border border-red-800 text-red-400 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div>
+                        <h4 id="audit-status-title" class="font-tech font-bold text-base">PARADA TÉCNICA (Menos de 80 Pts)</h4>
+                        <p id="audit-status-desc" class="opacity-70 text-xs mt-0.5">
+                            Tu sistema presenta fugas graves de tráfico. Corrige las casillas no marcadas antes de publicar contenido.
+                        </p>
+                    </div>
+                </div>
+                <button onclick="resetAudit()" class="px-4 py-2 bg-brand-dark light-bg border border-brand-border hover:border-brand-orange text-xs font-tech uppercase rounded transition shrink-0">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Reiniciar Auditoría
+                </button>
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: MATRIZ DE SELECCIÓN DE CURSOS (GENÉRICA) -->
+        <!-- ========================================== -->
+        <section id="tab-matriz" class="tab-content hidden space-y-6">
+            
+            <div class="border-l-4 border-brand-orange bg-brand-card light-box p-6 rounded-r-lg border-y border-r border-brand-border flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="text-brand-orange font-tech text-xs tracking-widest font-bold uppercase">HERRAMIENTA 02 // BLOQUE 01</span>
+                    <h2 class="text-2xl font-tech font-bold uppercase mt-1">Matriz Multinicho de Cursos Ganadores</h2>
+                    <p class="text-sm opacity-80 mt-1 max-w-3xl">
+                        Aplica este análisis matemático frío a <strong>cualquier infoproducto ejemplo</strong> que investigues. Compara para validar la viabilidad.
+                    </p>
+                </div>
+                <!-- BOTÓN REINICIAR EVALUADOR -->
+                <button onclick="resetMatrixInputs()" class="px-4 py-2.5 bg-brand-orange text-black font-tech font-bold text-xs uppercase rounded hover:bg-brand-orangeHover transition shrink-0 flex items-center gap-2 shadow">
+                    <i class="fa-solid fa-arrows-rotate"></i> Reiniciar Evaluador
+                </button>
+            </div>
+
+            <!-- FORMULARIO DE EVALUACIÓN DE PRODUCTO -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <div class="lg:col-span-2 bg-brand-card light-box border border-brand-border p-6 rounded-lg space-y-6">
+                    <div class="flex items-center justify-between border-b border-brand-border pb-3">
+                        <h3 class="font-tech font-bold text-base flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-brand-orange"></i> Evaluación Técnica del Curso (Ejemplo Alumno)
+                        </h3>
+                        <span class="text-xs opacity-70 font-normal">Filtro Matemático Universal</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        
+                        <div>
+                            <label class="block text-xs font-tech uppercase mb-1">1. Nicho / Categoría del Curso</label>
+                            <select id="prod-niche" class="w-full bg-brand-dark light-bg border border-brand-border focus:border-brand-orange text-sm rounded p-2.5 outline-none transition">
+                                <option value="Gastronomía y Pastelería">🍰 Gastronomía / Pastelería</option>
+                                <option value="Belleza y Estética">💅 Belleza / Cejas / Uñas</option>
+                                <option value="Finanzas y Emprendimiento">📈 Finanzas / Trading / Marketing</option>
+                                <option value="Salud y Fitness">🧘 Salud / Bienestar / Fitness</option>
+                                <option value="Idiomas y Educación">🌐 Idiomas / Educación</option>
+                                <option value="Mascotas y Veterinaria">🐾 Mascotas / Entrenamiento</option>
+                                <option value="Desarrollo Personal">🧠 Desarrollo Personal</option>
+                                <option value="Otro Nicho General">📦 Otro Nicho General</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-tech uppercase mb-1">2. Nombre del Curso Ejemplo</label>
+                            <input type="text" id="prod-name" placeholder="Ej: Curso de Costura Canina" class="w-full bg-brand-dark light-bg border border-brand-border focus:border-brand-orange text-sm rounded p-2.5 outline-none transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-tech uppercase mb-1">3. Temperatura (°C)</label>
+                            <input type="number" id="prod-temp" placeholder="Ej: 32" class="w-full bg-brand-dark light-bg border border-brand-border focus:border-brand-orange text-sm rounded p-2.5 outline-none transition" oninput="calculateMatrix()">
+                            <span class="text-[10px] opacity-70">25°C a 50°C = 20 pts (Demanda ideal sin hipercompetencia)</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-tech uppercase mb-1">4. Satisfacción (Estrellas ★)</label>
+                            <input type="number" step="0.1" max="5" min="0" id="prod-sat" placeholder="Ej: 4.8" class="w-full bg-brand-dark light-bg border border-brand-border focus:border-brand-orange text-sm rounded p-2.5 outline-none transition" oninput="calculateMatrix()">
+                            <span class="text-[10px] opacity-70">4.5 a 5.0★ = 25 pts (Garantía de calidad / Bajo reembolso)</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-tech uppercase mb-1">5. Blueprint (%)</label>
+                            <input type="number" id="prod-blue" placeholder="Ej: 95" class="w-full bg-brand-dark light-bg border border-brand-border focus:border-brand-orange text-sm rounded p-2.5 outline-none transition" oninput="calculateMatrix()">
+                            <span class="text-[10px] opacity-70">85% a 100% = 15 pts (Productor entrega material de apoyo)</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-tech uppercase mb-1">6. Porcentaje de Comisión (%)</label>
+                            <input type="number" id="prod-com" placeholder="Ej: 80" class="w-full bg-brand-dark light-bg border border-brand-border focus:border-brand-orange text-sm rounded p-2.5 outline-none transition" oninput="calculateMatrix()">
+                            <span class="text-[10px] opacity-70">60% a 80% = 20 pts (Rentabilidad en tráfico orgánico)</span>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-tech uppercase mb-1">7. Calificación Página de Ventas (1 al 10)</label>
+                            <input type="number" max="10" min="1" id="prod-page" placeholder="Ej: 9" class="w-full bg-brand-dark light-bg border border-brand-border focus:border-brand-orange text-sm rounded p-2.5 outline-none transition" oninput="calculateMatrix()">
+                            <span class="text-[10px] opacity-70">Evalúa video, gatillos mentales, copy y testimonios (Nota x 2 = Máx 20 pts)</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- SCORECARD & RESULTADO -->
+                <div class="bg-brand-card light-box border border-brand-border p-6 rounded-lg flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="font-tech font-bold text-base border-b border-brand-border pb-3 flex items-center justify-between">
+                            <span><i class="fa-solid fa-calculator text-brand-orange mr-2"></i> Diagnóstico Matemático</span>
+                            <button onclick="resetMatrixInputs()" title="Limpiar campos" class="text-xs text-brand-orange hover:underline font-normal">
+                                <i class="fa-solid fa-eraser"></i> Limpiar
+                            </button>
+                        </h3>
+
+                        <div class="mt-6 text-center">
+                            <span class="text-xs uppercase font-tech opacity-70 block">Puntuación Calculada</span>
+                            <span id="matrix-score" class="text-5xl font-tech font-bold my-2 block">0 pts</span>
+                            <span id="matrix-badge" class="inline-block px-3 py-1 rounded text-xs font-tech font-bold bg-brand-dark light-bg border border-brand-border opacity-70">
+                                INGRESA LOS DATOS
+                            </span>
+                        </div>
+
+                        <div id="matrix-explanation" class="mt-6 bg-brand-dark light-bg p-4 rounded border border-brand-border text-xs opacity-80 space-y-2">
+                            <p class="font-semibold">Criterio de Ingeniería:</p>
+                            <p>• 80 - 100 pts: 🟢 <strong>SISTEMA VIABLE</strong> (Comisión segura).</p>
+                            <p>• 60 - 79 pts: 🟡 <strong>EN OBSERVACIÓN</strong> (Crear bonos propios).</p>
+                            <p>• &lt; 60 pts: 🔴 <strong>DESCARTADO</strong> (Fuga de tiempo).</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <button onclick="saveProductToTable()" class="w-full py-3 bg-brand-orange hover:bg-brand-orangeHover text-black font-tech font-bold uppercase rounded text-sm transition shadow">
+                            <i class="fa-solid fa-plus mr-1"></i> Guardar en Tabla de Estudio
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TABLA DE COMPARACIÓN GUARDADA -->
+            <div class="bg-brand-card light-box border border-brand-border p-6 rounded-lg space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-tech font-bold text-base">
+                            <i class="fa-solid fa-table-list text-brand-orange mr-2"></i> Historial de Cursos Analizados
+                        </h3>
+                        <p class="text-xs opacity-70">Compara los cursos ejemplo que investigues de forma masiva.</p>
+                    </div>
+                    <button id="clear-product-table-btn" onclick="clearProductTable()" class="text-xs font-tech text-brand-orange hover:underline">
+                        <i class="fa-solid fa-trash-can mr-1"></i> Limpiar Registro
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-brand-dark light-bg text-brand-orange uppercase font-tech border-b border-brand-border">
+                            <tr>
+                                <th class="p-3">Nicho</th>
+                                <th class="p-3">Curso Ejemplo</th>
+                                <th class="p-3 text-center">Temp (°C)</th>
+                                <th class="p-3 text-center">Sat (★)</th>
+                                <th class="p-3 text-center">Blueprint (%)</th>
+                                <th class="p-3 text-center">Comisión (%)</th>
+                                <th class="p-3 text-center">Pág. Ventas</th>
+                                <th class="p-3 text-center">Puntaje</th>
+                                <th class="p-3 text-center">Diagnóstico</th>
+                            </tr>
+                        </thead>
+                        <tbody id="matrix-table-body" class="divide-y divide-brand-border">
+                            <tr class="hover:bg-black/5">
+                                <td class="p-3 text-brand-orange font-bold">🍰 Gastronomía</td>
+                                <td class="p-3 font-semibold">Ejemplo: Ebook Pastelería Canina</td>
+                                <td class="p-3 text-center">35°C</td>
+                                <td class="p-3 text-center">4.8★</td>
+                                <td class="p-3 text-center">92%</td>
+                                <td class="p-3 text-center">75%</td>
+                                <td class="p-3 text-center">8 / 10</td>
+                                <td class="p-3 text-center font-bold text-brand-orange">88 pts</td>
+                                <td class="p-3 text-center">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-green-950 text-green-400 border border-green-800">SISTEMA VIABLE</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: MOTOR DE GUIONES AUTOMÁTICOS CON IA -->
+        <!-- ========================================== -->
+        <section id="tab-guiones" class="tab-content hidden space-y-6">
+            
+            <div class="border-l-4 border-brand-orange bg-brand-card light-box p-6 rounded-r-lg border-y border-r border-brand-border flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="text-brand-orange font-tech text-xs tracking-widest font-bold uppercase">HERRAMIENTA 03 // BLOQUE 05</span>
+                    <h2 class="text-2xl font-tech font-bold uppercase mt-1">MOTOR DE GUIONES INFINITOS (IA ENGINE) V2.0</h2>
+                    <p class="text-sm opacity-80 mt-1 max-w-3xl">
+                        Parámetros avanzados de persuasión para generar variaciones dinámicas, profundas y libres de patrones repetitivos en cualquier nicho.
+                    </p>
+                </div>
+                <button onclick="resetScriptInputs()" class="px-4 py-2 bg-brand-dark light-bg border border-brand-border hover:border-brand-orange text-xs font-tech uppercase rounded transition shrink-0">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> REINICIAR MOTOR
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- ENTRADAS DE PARÁMETROS -->
+                <div class="bg-brand-card light-box border border-brand-border p-6 rounded-lg space-y-4">
+                    <h3 class="font-tech font-bold text-base border-b border-brand-border pb-3 flex justify-between items-center">
+                        <span><i class="fa-solid fa-code text-brand-orange mr-2"></i> CONFIGURACIÓN DE LA MÁQUINA DE COPY</span>
+                        <button onclick="resetScriptInputs()" class="text-xs text-brand-orange hover:underline font-normal">
+                            <i class="fa-solid fa-eraser"></i> Limpiar
+                        </button>
+                    </h3>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-tech uppercase mb-1">1. NICHO DE MERCADO</label>
+                            <select id="inputNicho" class="w-full bg-brand-dark light-bg border border-brand-border focus:border-brand-orange text-sm rounded p-2.5 outline-none">
+                                <option value="" disabled selected>1. Selecciona el Nicho</option>
+                                <option value="Pastelería Canina y Felina">Pastelería Canina y Felina</option>
+                                <option value="Repostería y Uñas Acrílicas">Repostería y Uñas Acrílicas</option>
+                                <option value="Trading y Criptomonedas">Trading y Criptomonedas</option>
+                                <option value="Idiomas / Inglés Fluido">Idiomas / Inglés Fluido</option>
+                                <option value="Fitness y Nutrición Casera">Fitness y Nutrición Casera</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-tech uppercase mb-1">2. ENFOQUE PSICOLÓGICO (ÁNGULO)</label>
+                            <select id="inputAngulo" class="w-full bg-brand-dark light-bg border border-brand-border focus:border-brand-orange text-sm rounded p-2.5 outline-none">
+                                <option value="" disabled selected>2. Selecciona el Ángulo Persuasivo</option>
+                                <option value="Freno de Mano (Patrón Roto / Revelación)">Freno de Mano (Patrón Roto / Revelación)</option>
+                                <option value="Autoridad Ciega / Error Oculto (P.A.S.)">Autoridad Ciega / Error Oculto (P.A.S.)</option>
+                                <option value="Contraste Absoluto / Costo de Inacción">Contraste Absoluto / Costo de Inacción</option>
+                                <option value="El Secreto Incomprendido (A.I.D.A.)">El Secreto Incomprendido (A.I.D.A.)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-tech uppercase mb-1">3. FORMATO DE NARRATIVA</label>
+                            <select id="inputFormato" class="w-full bg-brand-dark light-bg border border-brand-border focus:border-brand-orange text-sm rounded p-2.5 outline-none">
+                                <option value="" disabled selected>3. Selecciona el Formato de Video</option>
+                                <option value="Reel Corto (5-12s) - Impacto Ciego">Reel Corto (5-12s) - Impacto Ciego</option>
+                                <option value="Reel Medio (15-30s) - Desarrollo Dinámico">Reel Medio (15-30s) - Desarrollo Dinámico</option>
+                                <option value="TikTok Largo (>30s) - Argumental Profundo">TikTok Largo (>30s) - Argumental Profundo</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-tech uppercase mb-1">4. MECANISMO O GANCHO DE APERTURA</label>
+                            <select id="inputTematica" class="w-full bg-brand-dark light-bg border border-brand-border focus:border-brand-orange text-sm rounded p-2.5 outline-none">
+                                <option value="" disabled selected>4. Selecciona la Entrada del Guion</option>
+                                <option value="Confesión Incómoda">Confesión Incómoda / Revelación</option>
+                                <option value="Dato Estadístico Crítico">Dato Estadístico Crítico / Alerta</option>
+                                <option value="Pregunta de Descolocación">Pregunta de Descolocación Mental</option>
+                                <option value="Demolición de Mitos">Demolición de Mitos del Sector</option>
+                            </select>
+                        </div>
+
+                        <div class="flex flex-col gap-2 pt-2">
+                            <button id="generate-script-btn" onclick="generateScript()" class="w-full py-3.5 bg-brand-orange hover:bg-brand-orangeHover text-black font-tech font-bold uppercase rounded text-sm transition shadow flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-bolt"></i> GENERAR GUION VARIABLE CON IA
+                            </button>
+                            <button onclick="generateScript()" class="w-full py-2.5 bg-transparent border border-brand-border hover:border-brand-orange text-xs font-tech uppercase rounded transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-rotate"></i> Crear Variación Infinita (Nueva)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SALIDA GUION GENERADO -->
+                <div class="bg-brand-card light-box border border-brand-border p-6 rounded-lg flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-brand-border pb-3">
+                            <h3 class="font-tech font-bold text-base">
+                                <i class="fa-solid fa-terminal text-brand-orange mr-2"></i> TERMINAL DE SALIDA DEL GUION (IA OPTIMIZED)
+                            </h3>
+                            <button onclick="copyScript()" class="text-xs font-tech text-brand-orange hover:underline">
+                                <i class="fa-regular fa-copy mr-1"></i> Copiar Texto
+                            </button>
+                        </div>
+
+                        <div id="script-output" class="mt-4 bg-brand-dark light-bg border border-brand-border p-4 rounded text-xs font-mono leading-relaxed whitespace-pre-line min-h-[350px] text-gray-300">
+// ESPERANDO PARÁMETROS DE CONFIGURACIÓN...
+// Selecciona las variables de nicho y ángulo para activar el motor dinámico de variaciones.
+                        </div>
+                    </div>
+
+                    <div class="bg-brand-dark/50 light-bg border border-brand-border p-3 rounded text-[11px] opacity-80">
+                        <span class="text-brand-orange font-bold font-tech block uppercase mb-1">⚡ SUGERENCIA VISUAL TÉCNICA DE INGENIERO:</span>
+                        Utiliza clips de stock con texturas en primer plano (macro) y texto dinámico alternando colores de alto contraste para retención superior al 70%.
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: TELEMETRÍA DEL EMBUDO (METRICAS) -->
+        <!-- ========================================== -->
+        <section id="tab-control" class="tab-content hidden space-y-6">
+            
+            <div class="border-l-4 border-brand-orange bg-brand-card light-box p-6 rounded-r-lg border-y border-r border-brand-border flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="text-brand-orange font-tech text-xs tracking-widest font-bold uppercase">HERRAMIENTA // BLOQUE 04 y 05</span>
+                    <h2 class="text-2xl font-tech font-bold uppercase mt-1">Cuadro de Mando de Métricas (Telemetría)</h2>
+                    <p class="text-sm opacity-80 mt-1 max-w-3xl">
+                        Si el sistema no vende, no te frustres. Registra tus datos semanales y deja que el protocolo de diagnóstico detecte la fuga exacta del embudo (Ganchos, CTR de Bio o Conversión de Ventas).
+                    </p>
+                </div>
+                <button id="clear-tele-metrics-btn" onclick="resetTelemetryInputs()" class="px-4 py-2 bg-brand-dark light-bg border border-brand-border hover:border-brand-orange text-xs font-tech uppercase rounded transition shrink-0">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Limpiar Métricas
+                </button>
+            </div>
+
+            <!-- REGISTRO Y DIAGNÓSTICO EN TIEMPO REAL -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <!-- ENTRADA DE DATOS SEMANALES -->
+                <div class="bg-brand-card light-box border border-brand-border p-6 rounded-lg space-y-4">
+                    <div class="flex items-center justify-between border-b border-brand-border pb-3">
+                        <h3 class="font-tech font-bold text-base">
+                            <i class="fa-solid fa-chart-line text-brand-orange mr-2"></i> Datos de la Semana
+                        </h3>
+                        <button onclick="resetTelemetryInputs()" class="text-xs text-brand-orange hover:underline font-normal">
+                            <i class="fa-solid fa-eraser"></i> Limpiar
+                        </button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-tech uppercase mb-1">Vistas Totales (Reels / TikTok)</label>
+                            <input type="number" id="metric-views" placeholder="Ej: 10000" class="w-full bg-brand-dark light-bg border border-brand-border focus:border-brand-orange text-sm rounded p-2.5 outline-none" oninput="runTelemetry()">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-tech uppercase mb-1">Clics en Enlace de Bio</label>
+                            <input type="number" id="metric-clicks" placeholder="Ej: 150" class="w-full bg-brand-dark light-bg border border-brand-border focus:border-brand-orange text-sm rounded p-2.5 outline-none" oninput="runTelemetry()">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-tech uppercase mb-1">Ventas Confirmadas</label>
+                            <input type="number" id="metric-sales" placeholder="Ej: 3" class="w-full bg-brand-dark light-bg border border-brand-border focus:border-brand-orange text-sm rounded p-2.5 outline-none" oninput="runTelemetry()">
+                        </div>
+
+                        <div class="p-3 bg-brand-dark light-bg rounded border border-brand-border text-xs space-y-2 font-tech">
+                            <div class="flex justify-between">
+                                <span class="opacity-70">% CTR (Clics/Vistas):</span>
+                                <span id="tele-ctr" class="font-bold">0.00%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="opacity-70">% Conversión (Ventas/Clics):</span>
+                                <span id="tele-conv" class="font-bold">0.00%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DIAGNÓSTICO DE FUGAS AUTOMÁTICO -->
+                <div class="lg:col-span-2 bg-brand-card light-box border border-brand-border p-6 rounded-lg flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="font-tech font-bold text-base border-b border-brand-border pb-3 flex items-center justify-between">
+                            <span><i class="fa-solid fa-microscope text-brand-orange mr-2"></i> Diagnóstico de Fugas del Sistema</span>
+                            <span id="tele-status-pill" class="text-xs font-tech px-2 py-0.5 rounded bg-brand-dark light-bg opacity-70 border border-brand-border">ESPERANDO DATOS</span>
+                        </h3>
+
+                        <div id="tele-diagnosis-box" class="mt-4 p-5 rounded bg-brand-dark light-bg border border-brand-border text-xs space-y-3">
+                            <p class="text-sm font-semibold">Introduce los números de tu semana para ejecutar el diagnóstico de ingeniería.</p>
+                            <p class="opacity-70">El sistema evaluará automáticamente si el fallo está en Atracción, Bio o Página de Ventas/Cierre.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-tech">
+                        <div class="p-3 bg-brand-dark light-bg border border-brand-border rounded">
+                            <span class="text-brand-orange font-bold block mb-1">Escenario A</span>
+                            <span class="opacity-70 text-[11px]">Vistas OK pero sin Clics. Fuga en CTA o Biografía.</span>
+                        </div>
+                        <div class="p-3 bg-brand-dark light-bg border border-brand-border rounded">
+                            <span class="text-brand-orange font-bold block mb-1">Escenario B</span>
+                            <span class="opacity-70 text-[11px]">Clics OK pero sin Ventas. Fuga en Página de Ventas/Script.</span>
+                        </div>
+                        <div class="p-3 bg-brand-dark light-bg border border-brand-border rounded">
+                            <span class="text-brand-orange font-bold block mb-1">Escenario C</span>
+                            <span class="opacity-70 text-[11px]">Sin Vistas. Fuga en Ganchos o Algoritmo (3 seg).</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-brand-border bg-brand-card light-box py-6 text-center text-xs font-tech opacity-80">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p>SISTEMAS DE INGENIERÍA DIGITAL V2.0 • Herramientas de Construcción Digital</p>
+            <p class="text-brand-orange">Desarrollado con Enfoque de Ingeniería por Ary © 2026</p>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[60] space-y-3"></div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // THEME TOGGLE LOGIC
+        let isLightMode = localStorage.getItem('theme') === 'light';
+        const body = document.getElementById('app-body');
+        const mainHeader = document.getElementById('main-header');
+        const themeBtnText = document.getElementById('theme-text');
+        const themeIcon = document.getElementById('theme-icon');
+        const brandTitle = document.getElementById('brand-title');
+
+        function applyTheme() {
+            if (isLightMode) {
+                body.className = 'bg-pattern-light min-h-screen flex flex-col justify-between text-slate-800';
+                themeIcon.className = 'fa-solid fa-moon text-indigo-600';
+                if(brandTitle) {
+                    brandTitle.classList.remove('text-white');
+                    brandTitle.classList.add('text-slate-900');
+                }
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.className = 'bg-pattern-dark min-h-screen flex flex-col justify-between text-gray-100';
+                themeIcon.className = 'fa-solid fa-sun text-yellow-400';
+                if(brandTitle) {
+                    brandTitle.classList.remove('text-slate-900');
+                    brandTitle.classList.add('text-white');
+                }
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+        applyTheme();
+
+        function toggleTheme() {
+            isLightMode = !isLightMode;
+            applyTheme();
+        }
+
+        // TAB NAVIGATION LOGIC
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            const targetTab = document.getElementById('tab-' + tabId);
+            if (targetTab) {
+                targetTab.classList.remove('hidden');
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-brand-orange', 'border', 'border-brand-orange/30', 'bg-brand-orange/10', 'font-bold');
+                btn.classList.add('text-brand-grayText');
+            });
+
+            const activeBtn = document.getElementById('nav-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-brand-grayText');
+                activeBtn.classList.add('text-brand-orange', 'border', 'border-brand-orange/30', 'bg-brand-orange/10', 'font-bold');
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu) {
+                menu.classList.toggle('hidden');
+            }
+        }
+
+        // 1. AUDITORÍA CALCULATOR
+        function calculateAudit() {
+            const checkboxes = document.querySelectorAll('.audit-check');
+            let score = 0;
+
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    score += parseInt(cb.getAttribute('data-pts') || 0);
+                }
+            });
+
+            const scoreEl = document.getElementById('audit-score');
+            const badgeEl = document.getElementById('audit-badge');
+            const titleEl = document.getElementById('audit-status-title');
+            const descEl = document.getElementById('audit-status-desc');
+            const iconEl = document.getElementById('audit-icon');
+
+            if (scoreEl) scoreEl.innerText = score + ' / 100';
+
+            if (score >= 90) {
+                if (badgeEl) {
+                    badgeEl.innerText = 'SISTEMA OPTIMIZADO';
+                    badgeEl.className = 'block text-xs mt-1 font-semibold px-2 py-0.5 rounded bg-green-950 text-green-400 border border-green-800';
+                }
+                if (titleEl) titleEl.innerText = 'PERFIL OPTIMIZADO (90 - 100 Pts)';
+                if (descEl) descEl.innerText = 'Tu perfil está perfectamente calibrado. Estás listo para inyectar tráfico masivo sin fugas de conversión.';
+                if (iconEl) {
+                    iconEl.className = 'w-12 h-12 rounded bg-green-950 border border-green-800 text-green-400 flex items-center justify-center text-xl shrink-0';
+                    iconEl.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                }
+            } else if (score >= 80) {
+                if (badgeEl) {
+                    badgeEl.innerText = 'AJUSTES MENORES';
+                    badgeEl.className = 'block text-xs mt-1 font-semibold px-2 py-0.5 rounded bg-yellow-950 text-yellow-400 border border-yellow-800';
+                }
+                if (titleEl) titleEl.innerText = 'AJUSTES MENORES (80 - 89 Pts)';
+                if (descEl) descEl.innerText = 'El sistema funciona, pero tiene pequeñas fisuras. Optimiza los puntos restantes para elevar el porcentaje de conversión.';
+                if (iconEl) {
+                    iconEl.className = 'w-12 h-12 rounded bg-yellow-950 border border-yellow-800 text-yellow-400 flex items-center justify-center text-xl shrink-0';
+                    iconEl.innerHTML = '<i class="fa-solid fa-wrench"></i>';
+                }
+            } else {
+                if (badgeEl) {
+                    badgeEl.innerText = 'PARADA TÉCNICA';
+                    badgeEl.className = 'block text-xs mt-1 font-semibold px-2 py-0.5 rounded bg-red-950 text-red-400 border border-red-800';
+                }
+                if (titleEl) titleEl.innerText = 'PARADA TÉCNICA (Menos de 80 Pts)';
+                if (descEl) descEl.innerText = 'Tu sistema presenta fugas graves de tráfico. Corrige las casillas no marcadas antes de publicar contenido.';
+                if (iconEl) {
+                    iconEl.className = 'w-12 h-12 rounded bg-red-950 border border-red-800 text-red-400 flex items-center justify-center text-xl shrink-0';
+                    iconEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                }
+            }
+        }
+
+        function resetAudit() {
+            document.querySelectorAll('.audit-check').forEach(cb => cb.checked = false);
+            calculateAudit();
+            showToast('Auditoría de Perfil reiniciada.', 'info');
+        }
+
+        // 2. MATRIZ DE PRODUCTOS CALCULATOR (GENÉRICA)
+        function calculateMatrix() {
+            const temp = parseFloat(document.getElementById('prod-temp').value) || 0;
+            const sat = parseFloat(document.getElementById('prod-sat').value) || 0;
+            const blue = parseFloat(document.getElementById('prod-blue').value) || 0;
+            const com = parseFloat(document.getElementById('prod-com').value) || 0;
+            const page = parseFloat(document.getElementById('prod-page').value) || 0;
+
+            let score = 0;
+
+            // Temperatura (20 pts)
+            if (temp >= 25 && temp <= 50) score += 20;
+            else if (temp > 50) score += 10;
+            else score += 5;
+
+            // Satisfacción (25 pts)
+            if (sat >= 4.5) score += 25;
+            else if (sat >= 4.0) score += 15;
+            else score += 0;
+
+            // Blueprint (15 pts)
+            if (blue >= 85) score += 15;
+            else score += 5;
+
+            // Comisión (20 pts)
+            if (com >= 60) score += 20;
+            else if (com >= 40) score += 10;
+            else score += 0;
+
+            // Página de ventas (20 pts max: nota * 2)
+            score += Math.min(20, page * 2);
+
+            const scoreEl = document.getElementById('matrix-score');
+            const badgeEl = document.getElementById('matrix-badge');
+
+            if (scoreEl) scoreEl.innerText = score + ' pts';
+
+            if (badgeEl) {
+                if (score >= 80) {
+                    badgeEl.innerText = '🟢 SISTEMA VIABLE';
+                    badgeEl.className = 'inline-block px-3 py-1 rounded text-xs font-tech font-bold bg-green-950 text-green-400 border border-green-800';
+                } else if (score >= 60) {
+                    badgeEl.innerText = '🟡 EN OBSERVACIÓN';
+                    badgeEl.className = 'inline-block px-3 py-1 rounded text-xs font-tech font-bold bg-yellow-950 text-yellow-400 border border-yellow-800';
+                } else {
+                    badgeEl.innerText = '🔴 SISTEMA DESCARTADO';
+                    badgeEl.className = 'inline-block px-3 py-1 rounded text-xs font-tech font-bold bg-red-950 text-red-400 border border-red-800';
+                }
+            }
+
+            return score;
+        }
+
+        function resetMatrixInputs() {
+            document.getElementById('prod-name').value = '';
+            document.getElementById('prod-temp').value = '';
+            document.getElementById('prod-sat').value = '';
+            document.getElementById('prod-blue').value = '';
+            document.getElementById('prod-com').value = '';
+            document.getElementById('prod-page').value = '';
+            const scoreEl = document.getElementById('matrix-score');
+            if (scoreEl) scoreEl.innerText = '0 pts';
+            const badgeEl = document.getElementById('matrix-badge');
+            if (badgeEl) {
+                badgeEl.innerText = 'INGRESA LOS DATOS';
+                badgeEl.className = 'inline-block px-3 py-1 rounded text-xs font-tech font-bold bg-brand-dark light-bg border border-brand-border opacity-70';
+            }
+            showToast('Matriz de Cursos Ejemplo reiniciada.', 'info');
+        }
+
+        function saveProductToTable() {
+            const niche = document.getElementById('prod-niche').value || 'General';
+            const name = document.getElementById('prod-name').value || 'Producto Sin Nombre';
+            const temp = document.getElementById('prod-temp').value || '0';
+            const sat = document.getElementById('prod-sat').value || '0';
+            const blue = document.getElementById('prod-blue').value || '0';
+            const com = document.getElementById('prod-com').value || '0';
+            const page = document.getElementById('prod-page').value || '0';
+
+            const score = calculateMatrix();
+
+            if (score === 0) {
+                showToast('Error: Ingresa los datos mínimos para evaluar el producto.', 'error');
+                return;
+            }
+
+            let badgeHtml = '';
+            if (score >= 80) {
+                badgeHtml = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-green-950 text-green-400 border border-green-800">SISTEMA VIABLE</span>';
+            } else if (score >= 60) {
+                badgeHtml = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-yellow-950 text-yellow-400 border border-yellow-800">EN OBSERVACIÓN</span>';
+            } else {
+                badgeHtml = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-950 text-red-400 border border-red-800">DESCARTADO</span>';
+            }
+
+            const tableBody = document.getElementById('matrix-table-body');
+            if (tableBody) {
+                const newRow = document.createElement('tr');
+                newRow.className = 'hover:bg-black/5 border-b border-brand-border';
+                newRow.innerHTML = `
+                    <td class="p-3 font-bold text-brand-orange">${niche}</td>
+                    <td class="p-3 font-semibold">${name}</td>
+                    <td class="p-3 text-center">${temp}°C</td>
+                    <td class="p-3 text-center">${sat}★</td>
+                    <td class="p-3 text-center">${blue}%</td>
+                    <td class="p-3 text-center">${com}%</td>
+                    <td class="p-3 text-center">${page} / 10</td>
+                    <td class="p-3 text-center font-bold text-brand-orange">${score} pts</td>
+                    <td class="p-3 text-center">${badgeHtml}</td>
+                `;
+
+                tableBody.appendChild(newRow);
+            }
+            showToast('Curso Ejemplo guardado en el historial.', 'success');
+            resetMatrixInputs();
+        }
+
+        function clearProductTable() {
+            const tableBody = document.getElementById('matrix-table-body');
+            if (tableBody) tableBody.innerHTML = '';
+            showToast('Historial de Cursos Ejemplo borrado.', 'info');
+        }
+
+        // 3. MOTOR DE GUIONES INFINITOS IA (ALGORITMO ESTOCÁSTICO EN VIVO)
+        const hooksPool = [
+            (n, m) => `El 93% de las personas que intentan triunfar en ${n} están cometiendo exactamente el mismo error invisible que destruye sus resultados en menos de una semana.`,
+            (n, m) => `Nadie te está diciendo la verdad sobre ${n}. Todos te venden el camino largo porque les conviene que sigas comprando cursos vacíos.`,
+            (n, m) => `Si sigues aplicando los tutoriales tradicionales de ${n} en pleno 2026, lo único que vas a conseguir es quemar tu tiempo y frustrarte el doble.`,
+            (n, m) => `Detén todo lo que estás haciendo. Descubrí por qué las personas que dominan ${n} logran resultados en días mientras tú llevas meses estancado.`
+        ];
+
+        const problemasPool = [
+            (n, m) => `El problema raíz no es tu falta de disciplina, sino que estás operando con información desactualizada, sin un orden lógico y dependiendo de métodos genéricos que apagan cualquier posibilidad de éxito.`,
+            (n, m) => `Te han hecho creer que necesitas dominar cientos de herramientas complejas o tener experiencia previa. La realidad es que el exceso de información desordenada es tu peor enemigo.`,
+            (n, m) => `Cada día que pasa intentando adivinar el camino por tu cuenta en ${n} te aleja más de la rentabilidad, acumulando errores técnicos difíciles de corregir.`
+        ];
+
+        const solucionesPool = [
+            (n, m) => `La única salida lógica es aplicar un sistema de ingeniería inversa cerrado: un paso a paso quirúrgico diseñado exclusivamente para saltarte los rodeos y ejecutar con precisión.`,
+            (n, m) => `Para solucionar esto de raíz, el enfoque debe cambiar radicalmente hacia una estructura probada, un plano milimétrico que elimina la improvisación y te otorga claridad absoluta.`,
+            (n, m) => `La solución definitiva requiere estructurar un proceso automatizado donde cada acción tenga un propósito de conversión validado por expertos del sector.`
+        ];
+
+        const ctasPool = [
+            (n, m) => `Si quieres dejar de adivinar y operar con un mapa exacto, revisa el enlace en mi perfil y accede al programa completo ahora mismo ⚡`,
+            (n, m) => `Toca el enlace de mi bio si estás decidido a implementar el sistema sin rodeos y empezar a ver números reales desde esta misma semana 👇`,
+            (n, m) => `Accede al entrenamiento completo haciendo clic en el enlace oculto de mi biografía antes de que la metodología sea retirada de circulación 🚀`
+        ];
+
+        function getRandomItem(array) {
+            return array[Math.floor(Math.random() * array.length)];
+        }
+
+        function generateScript() {
+            const nicho = document.getElementById('inputNicho').value;
+            const angulo = document.getElementById('inputAngulo').value;
+            const formato = document.getElementById('inputFormato').value;
+            const tematica = document.getElementById('inputTematica').value;
+            const outputEl = document.getElementById('script-output');
+
+            if (!nicho || !angulo || !formato || !tematica) {
+                showToast('Por favor completa todas las selecciones del formulario.', 'error');
+                return;
+            }
+
+            if (outputEl) {
+                outputEl.innerHTML = "⚡ [IA ENGINE]: Desplegando matriz estocástica...\n> Cruzando variables de nicho: " + nicho + "\n> Aplicando ángulo: " + angulo + "\n> Sintetizando variaciones infinitas...";
+            }
+
+            setTimeout(() => {
+                const hookText = getRandomItem(hooksPool)(nicho, tematica);
+                const problemaText = getRandomItem(problemasPool)(nicho, tematica);
+                const solucionText = getRandomItem(solucionesPool)(nicho, tematica);
+                const ctaText = getRandomItem(ctasPool)(nicho, tematica);
+
+                const scriptGenerado = `📜 [GUION DINÁMICO GENERADO - ENFOQUE: ${angulo.toUpperCase()}]
+📌 NICHO ANALIZADO: ${nicho}
+⚙️ FORMATO: ${formato} | APERTURA: ${tematica}
+
+[0:00 - 0:04] GANCHO DE IMPACTO (HOOK):
+"${hookText}"
+
+[0:04 - 0:12] EL PROBLEMA / AGITACIÓN ESTRATÉGICA:
+"${problemaText}"
+
+[0:12 - 0:20] LA SOLUCIÓN / MECANISMO DE CORTE:
+"${solucionText}"
+
+[0:20 - 0:25] LLAMADO A LA ACCIÓN (CTA DE ALTA CONVERSIÓN):
+"${ctaText}"`;
+
+                if (outputEl) outputEl.innerText = scriptGenerado;
+                showToast('Guion IA Generado con Éxito.', 'success');
+            }, 800);
+        }
+
+        function resetScriptInputs() {
+            document.getElementById('inputNicho').selectedIndex = 0;
+            document.getElementById('inputAngulo').selectedIndex = 0;
+            document.getElementById('inputFormato').selectedIndex = 0;
+            document.getElementById('inputTematica').selectedIndex = 0;
+            const outputEl = document.getElementById('script-output');
+            if (outputEl) outputEl.innerText = '// ESPERANDO PARÁMETROS DE CONFIGURACIÓN...\n// Selecciona las variables de nicho y ángulo para activar el motor dinámico de variaciones.';
+            showToast('Motor de Guiones IA reiniciado.', 'info');
+        }
+
+        function copyScript() {
+            const outputEl = document.getElementById('script-output');
+            if (!outputEl) return;
+            const text = outputEl.innerText;
+            if (text.includes('ESPERANDO PARÁMETROS')) {
+                showToast('Error: Genera un guion antes de copiarlo.', 'error');
+                return;
+            }
+            navigator.clipboard.writeText(text);
+            showToast('Guion copiado al portapapeles con éxito.', 'success');
+        }
+
+        // 4. TELEMETRÍA DEL EMBUDO
+        function runTelemetry() {
+            const views = parseFloat(document.getElementById('metric-views').value) || 0;
+            const clicks = parseFloat(document.getElementById('metric-clicks').value) || 0;
+            const sales = parseFloat(document.getElementById('metric-sales').value) || 0;
+
+            const ctr = views > 0 ? (clicks / views) * 100 : 0;
+            const conv = clicks > 0 ? (sales / clicks) * 100 : 0;
+
+            const ctrEl = document.getElementById('tele-ctr');
+            const convEl = document.getElementById('tele-conv');
+            if (ctrEl) ctrEl.innerText = ctr.toFixed(2) + '%';
+            if (convEl) convEl.innerText = conv.toFixed(2) + '%';
+
+            const statusPill = document.getElementById('tele-status-pill');
+            const diagBox = document.getElementById('tele-diagnosis-box');
+
+            if (!statusPill || !diagBox) return;
+
+            if (views === 0) {
+                statusPill.innerText = 'ESPERANDO DATOS';
+                statusPill.className = 'text-xs font-tech px-2 py-0.5 rounded bg-brand-dark light-bg opacity-70 border border-brand-border';
+                diagBox.innerHTML = `<p class="text-sm font-semibold">Introduce los números de tu semana para ejecutar el diagnóstico de ingeniería.</p>`;
+                return;
+            }
+
+            if (views < 3000) {
+                statusPill.innerText = '🔴 ESCENARIO C: SIN TRÁFICO';
+                statusPill.className = 'text-xs font-tech px-2 py-0.5 rounded bg-red-950 text-red-400 border border-red-800';
+                diagBox.innerHTML = `
+                    <h4 class="text-red-400 font-bold text-sm">Fuga detectada: Falta de Energía y Tracción en Algoritmo</h4>
+                    <p>Tus videos no están superando el filtro inicial. Revisa los primeros 3 segundos (Ganchos/Hooks) y la lista de palabras prohibidas para evitar el shadowban.</p>
+                `;
+            } else if (ctr < 1.0) {
+                statusPill.innerText = '🟡 ESCENARIO A: FUGA EN BIO/CTA';
+                statusPill.className = 'text-xs font-tech px-2 py-0.5 rounded bg-yellow-950 text-yellow-400 border border-yellow-800';
+                diagBox.innerHTML = `
+                    <h4 class="text-yellow-400 font-bold text-sm">Fuga detectada: Tienes vistas pero no logras clics</h4>
+                    <p>El tráfico llega a tus videos pero no pasa a tu enlace. Tu CTA es débil o tu biografía no genera suficiente autoridad. Aplica la Auditoría de Perfil (Bloque 01).</p>
+                `;
+            } else if (conv < 1.0) {
+                statusPill.innerText = '🟡 ESCENARIO B: FUGA EN VENTAS';
+                statusPill.className = 'text-xs font-tech px-2 py-0.5 rounded bg-yellow-950 text-yellow-400 border border-yellow-800';
+                diagBox.innerHTML = `
+                    <h4 class="text-yellow-400 font-bold text-sm">Fuga detectada: Tienes clics pero no cierras ventas</h4>
+                    <p>La gente llega al enlace pero no compra. La fuga está en la Página de Ventas del producto o en tu Script de Cierre. Revisa la Matriz de Productos o refuerza tus bonos.</p>
+                `;
+            } else {
+                statusPill.innerText = '🟢 SISTEMA CALIBRADO';
+                statusPill.className = 'text-xs font-tech px-2 py-0.5 rounded bg-green-950 text-green-400 border border-green-800';
+                diagBox.innerHTML = `
+                    <h4 class="text-green-400 font-bold text-sm">¡Sistema Operativo y Escalable!</h4>
+                    <p>Tus métricas están dentro de los rangos óptimos de conversión. Multiplica la frecuencia de publicación y mantén la consistencia para escalar tus ingresos.</p>
+                `;
+            }
+        }
+
+        function resetTelemetryInputs() {
+            document.getElementById('metric-views').value = '';
+            document.getElementById('metric-clicks').value = '';
+            document.getElementById('metric-sales').value = '';
+            const ctrEl = document.getElementById('tele-ctr');
+            const convEl = document.getElementById('tele-conv');
+            if (ctrEl) ctrEl.innerText = '0.00%';
+            if (convEl) convEl.innerText = '0.00%';
+            runTelemetry();
+            showToast('Métricas de Telemetría reiniciadas.', 'info');
+        }
+
+        // TOAST NOTIFICATIONS
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            
+            let typeClasses = 'bg-green-950 text-green-400 border-green-800';
+            let icon = '<i class="fa-solid fa-circle-check"></i>';
+            if (type === 'error') {
+                typeClasses = 'bg-red-950 text-red-400 border-red-800';
+                icon = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            } else if (type === 'info') {
+                typeClasses = 'bg-indigo-950 text-indigo-400 border-indigo-800';
+                icon = '<i class="fa-solid fa-circle-info"></i>';
+            }
+
+            toast.className = `flex items-center gap-3 p-4 rounded-lg border text-sm font-tech uppercase ${typeClasses} shadow-xl transition-all duration-300 transform translate-y-10 opacity-0`;
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-10', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => {
+                    if (container.contains(toast)) {
+                        container.removeChild(toast);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // COPY APP LINK
+        function copyAppLink() {
+            navigator.clipboard.writeText(window.location.href);
+            showToast('Enlace de la App copiado al portapapeles.', 'success');
+        }
+
+        // INITIALIZE ON LOAD
+        window.onload = function() {
+            calculateAudit();
+        }
+    </script>
+</body>
+</html>
